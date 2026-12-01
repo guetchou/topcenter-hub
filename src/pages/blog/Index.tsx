@@ -160,13 +160,13 @@ const BlogIndex = () => {
             <CardContent>
               <div className="grid grid-cols-2 gap-2">
                 <img 
-                  src="/lovable-uploads/equipe-topcenter.jpg" 
-                  alt="Équipe TopCenter" 
+                  src="/lovable-uploads/avatar-homme-femme.png" 
+                  alt="Illustration de centre de contact" 
                   className="aspect-square object-cover rounded-lg hover:opacity-90 transition-opacity cursor-pointer"
                 />
                 <img 
-                  src="/lovable-uploads/staff-tce.jpg" 
-                  alt="Staff TopCenter" 
+                  src="/lovable-uploads/agent-topcenter1.png" 
+                  alt="Illustration du service client" 
                   className="aspect-square object-cover rounded-lg hover:opacity-90 transition-opacity cursor-pointer"
                 />
                 <img 

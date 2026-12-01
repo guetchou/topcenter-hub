@@ -8,12 +8,15 @@ const path = require('path');
 const { createConnection } = require('./db/connection');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
-const deployRoutes = require('./routes/deploy');
+const publicContentRoutes = require('./routes/publicContent');
+const customerAppointments = require('./routes/customerAppointments');
+const contactRoutes = require('./routes/contact');
 const logger = require('./utils/logger');
 const { generalLimiter } = require('./middleware/rateLimiter');
 
 // Initialiser l'application Express
 const app = express();
+if (process.env.TRUST_SINGLE_PROXY === 'true') app.set('trust proxy', 1);
 const PORT = process.env.PORT || 4000;
 
 // Configuration CORS
@@ -35,7 +38,7 @@ app.use(helmet({
   },
 }));
 app.use(cors(corsOptions));
-app.use(generalLimiter);
+app.use('/api', generalLimiter);
 app.use(bodyParser.json({ limit: '10mb' }));
 app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -61,7 +64,10 @@ app.get('/healthcheck', (req, res) => {
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api/deploy', deployRoutes);
+if (process.env.NODE_ENV !== 'production') app.use('/api/deploy', require('./routes/deploy'));
+app.use('/api/content', publicContentRoutes);
+app.use('/api/appointments', customerAppointments);
+app.use('/api/contact', contactRoutes);
 
 // Route pour l'API info
 app.get('/api', (req, res) => {
@@ -72,18 +78,41 @@ app.get('/api', (req, res) => {
     endpoints: {
       auth: '/api/auth',
       users: '/api/users',
-      deploy: '/api/deploy'
+      content: '/api/content',
+      appointments: '/api/appointments',
+      contact: '/api/contact'
     }
   });
 });
 
 // Servir les fichiers statiques du frontend en production
 if (process.env.NODE_ENV === 'production') {
+  const legacyPaths = {
+    '/index': '/',
+    '/index.php': '/',
+    '/nos-contacts': '/contact',
+    '/notre-equipe': '/team',
+    '/politique-de-confidentialite': '/privacy-policy',
+    '/services/call-center': '/services#call-center',
+    '/services/online-sales': '/services#online-sales',
+    '/services/telephony-system': '/services#telephony-system',
+  };
+  for (const [oldPath, target] of Object.entries(legacyPaths)) {
+    app.get(oldPath, (req, res) => {
+      const queryStart = req.originalUrl.indexOf('?');
+      const [pathname, fragment] = target.split('#');
+      const query = queryStart < 0 ? '' : req.originalUrl.slice(queryStart);
+      return res.redirect(308, pathname + query + (fragment ? '#' + fragment : ''));
+    });
+  }
   app.use(express.static(path.join(__dirname, '../dist')));
   
   // Route fallback pour SPA
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../dist', 'index.html'));
+  const index = path.join(__dirname, '../dist', 'index.html');
+  app.get(require('./content/web-routes.json'), (req, res) => res.sendFile(index));
+  app.get(/^(?!\/api(?:\/|$)).*/i, (req, res, next) => {
+    if (path.extname(req.path) || !req.accepts('html')) return next();
+    return res.status(404).sendFile(index);
   });
 }
 
@@ -112,6 +141,7 @@ app.use((err, req, res, next) => {
 // Initialiser la base de données et démarrer le serveur
 const startServer = async () => {
   try {
+    if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET doit être configuré.');
     await createConnection();
     logger.info('Connexion à la base de données établie');
     

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar, ArrowRight, Search, Filter } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchData } from "@/services/api";
 import type { BlogPost, NewsProps } from "@/types/blog";
 import { BlogPostCard } from "@/components/blog/BlogPostCard";
 
@@ -27,27 +27,17 @@ export const News = ({ title = "Blog & Actualités", description = "Découvrez n
       try {
         setIsLoading(true);
         
-        const { data, error } = await supabase
-          .from('blog_posts')
-          .select('*')
-          .eq('status', 'published')
-          .order('created_at', { ascending: false });
+        const articlesData = await fetchData<BlogPost[]>('/content/news');
+        setArticles(articlesData);
+        setFilteredArticles(articlesData);
         
-        if (error) throw error;
+        // Extract featured articles (those with featured_image_url)
+        const featured = articlesData.filter(article => article.featured_image_url);
+        setFeaturedArticles(featured.slice(0, 3));
         
-        if (data) {
-          const articlesData = data as BlogPost[];
-          setArticles(articlesData);
-          setFilteredArticles(articlesData);
-          
-          // Extract featured articles (those with featured_image_url)
-          const featured = articlesData.filter(article => article.featured_image_url);
-          setFeaturedArticles(featured.length > 0 ? featured.slice(0, 3) : articlesData.slice(0, 3));
-          
-          // Extract unique categories
-          const uniqueCategories = Array.from(new Set(articlesData.map(article => article.category)));
-          setCategories(uniqueCategories);
-        }
+        // Extract unique categories
+        const uniqueCategories = Array.from(new Set(articlesData.map(article => article.category)));
+        setCategories(uniqueCategories);
       } catch (error) {
         console.error("Erreur lors du chargement des articles:", error);
       } finally {
@@ -98,7 +88,7 @@ export const News = ({ title = "Blog & Actualités", description = "Découvrez n
       {/* Filtres de recherche */}
       <div className="mb-12">
         <div className="grid gap-4 md:grid-cols-3 md:gap-8">
-          <div className="relative col-span-2">
+          <div className="relative md:col-span-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               type="search"
@@ -136,7 +126,7 @@ export const News = ({ title = "Blog & Actualités", description = "Découvrez n
               <Card 
                 key={article.id} 
                 className="hover-lift overflow-hidden cursor-pointer group"
-                onClick={() => navigate(`/blog/${article.id}`)}
+                onClick={() => navigate(`/news/${article.id}`)}
               >
                 {article.featured_image_url && (
                   <div className="relative h-48 overflow-hidden">
@@ -196,6 +186,7 @@ export const News = ({ title = "Blog & Actualités", description = "Découvrez n
               <BlogPostCard 
                 key={article.id}
                 article={article}
+                articlePath={`/news/${article.id}`}
                 formatDate={formatDate}
               />
             ))}

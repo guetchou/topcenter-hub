@@ -1,0 +1,54 @@
+{
+  "primaryMenuItems": [
+    {
+      "title": "Accueil",
+      "path": "/"
+    },
+    {
+      "title": "Services",
+      "path": "/services"
+    },
+    {
+      "title": "Actualités",
+      "path": "/actualites"
+    },
+    {
+      "title": "FAQ",
+      "path": "/faq"
+    },
+    {
+      "title": "À propos",
+      "path": "/about"
+    },
+    {
+      "title": "Contact",
+      "path": "/contact"
+    }
+  ],
+  "footerMenuItems": [
+    {
+      "title": "Accueil",
+      "path": "/"
+    },
+    {
+      "title": "Services",
+      "path": "/services"
+    },
+    {
+      "title": "Actualités",
+      "path": "/actualites"
+    },
+    {
+      "title": "FAQ",
+      "path": "/faq"
+    },
+    {
+      "title": "À propos",
+      "path": "/about"
+    },
+    {
+      "title": "Contact",
+      "path": "/contact"
+    }
+  ]
+}

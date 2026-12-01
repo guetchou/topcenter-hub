@@ -25,7 +25,7 @@ export const FeaturesSection = () => {
             icon={<Calendar className="w-12 h-12 text-primary" />}
             title="Rendez-vous"
             description="Planification simple et efficace"
-            details="Notre système de gestion des rendez-vous permet d'organiser facilement vos réunions, avec des rappels automatiques et une synchronisation avec tous vos calendriers."
+            details="Choisissez un service et un créneau, puis retrouvez la réservation dans votre espace client."
           />
           
           <FeatureCard 

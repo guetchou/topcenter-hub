@@ -56,7 +56,7 @@ export const BlogCarousel: React.FC<BlogCarouselProps> = ({
     created_at: new Date().toISOString(),
     status: 'published' as const,
     category: 'Actualité',
-    featured_image_url: '/lovable-uploads/staff-tce.jpg',
+    featured_image_url: '/lovable-uploads/agent-topcenter1.png',
     author_id: '0',
     published_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -107,11 +107,11 @@ export const BlogCarousel: React.FC<BlogCarouselProps> = ({
             ))
           )}
         </CarouselContent>
-        <div className="absolute -left-4 top-1/2 transform -translate-y-1/2">
-          <CarouselPrevious className="bg-background/80 backdrop-blur-sm hover:bg-background" />
+        <div className="absolute left-2 top-1/2">
+          <CarouselPrevious className="left-0 bg-background/80 backdrop-blur-sm hover:bg-background" />
         </div>
-        <div className="absolute -right-4 top-1/2 transform -translate-y-1/2">
-          <CarouselNext className="bg-background/80 backdrop-blur-sm hover:bg-background" />
+        <div className="absolute right-2 top-1/2">
+          <CarouselNext className="right-0 bg-background/80 backdrop-blur-sm hover:bg-background" />
         </div>
       </Carousel>
 

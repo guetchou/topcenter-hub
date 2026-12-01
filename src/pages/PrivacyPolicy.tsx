@@ -1,3 +1,4 @@
+import { contact } from "@/lib/topcenterContact";
 
 import { Separator } from "@/components/ui/separator";
 
@@ -78,7 +79,7 @@ export default function PrivacyPolicy() {
           <h2 className="text-2xl font-bold mb-4">Contact</h2>
           <p className="text-muted-foreground">
             Pour toute question concernant cette politique de confidentialité ou pour exercer vos droits, 
-            veuillez nous contacter à l'adresse email : privacy@topcenter.com
+            veuillez nous contacter à l'adresse email : <a className="underline" href={"mailto:" + contact.email}>{contact.email}</a>
           </p>
         </section>
       </div>

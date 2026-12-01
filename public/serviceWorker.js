@@ -1,21 +1,11 @@
 
 // Nom du cache
-const CACHE_NAME = 'topcenter-cache-v2';
+const CACHE_NAME = 'topcenter-cache-v3';
 
 // Liste des ressources à mettre en cache
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/offline.html',
-  '/manifest.json',
-  '/lovable-uploads/logo-topcenter.png',
-  '/notification.mp3',
-  // Images couramment utilisées
-  '/lovable-uploads/equipe-topcenter.jpg',
-  // Styles et scripts principaux
-  '/src/index.css',
-  // Polices
-  '/fonts/inter.woff2',
+  '/offline.html', '/manifest.json', '/placeholder.svg',
+  '/app-icon-192.png', '/app-icon-512.png',
 ];
 
 // Pages importantes à mettre en cache
@@ -45,7 +35,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheWhitelist.indexOf(cacheName) === -1) {
+          if (cacheName.startsWith('topcenter-cache-') && !cacheWhitelist.includes(cacheName)) {
             return caches.delete(cacheName);
           }
         })
@@ -63,17 +53,14 @@ const isImportantPage = (url) => {
 // Stratégie de mise en cache - Stale-While-Revalidate pour les ressources importantes
 // Network-first avec fallback pour les autres ressources
 self.addEventListener('fetch', (event) => {
-  // Exclure les requêtes vers Supabase, API externes ou analytiques
-  if (event.request.url.includes('supabase.co') || 
-      event.request.url.includes('api.') ||
-      event.request.url.includes('analytics') ||
-      event.request.url.includes('socket')) {
+  const requestUrl = new URL(event.request.url);
+  if (event.request.method !== 'GET' || requestUrl.origin !== self.location.origin ||
+      requestUrl.pathname === '/api' || requestUrl.pathname.startsWith('/api/') ||
+      requestUrl.pathname.startsWith('/admin/') || requestUrl.pathname === '/profile' ||
+      requestUrl.pathname === '/appointments' || requestUrl.pathname === '/book') {
     return;
   }
-  
-  // Extraire l'URL
-  const requestUrl = new URL(event.request.url);
-  
+
   // Stratégie différente selon le type de ressource
   if (event.request.destination === 'image' || 
       event.request.url.endsWith('.css') || 
@@ -130,6 +117,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
+          if (!response.ok) return response;
           // Stocker dans le cache pour les futures visites hors ligne
           const responseToCache = response.clone();
           caches.open(CACHE_NAME)
@@ -153,6 +141,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
+          if (!response.ok) return response;
           // Mise à jour du cache pour les futures utilisations hors ligne
           const responseToCache = response.clone();
           caches.open(CACHE_NAME)

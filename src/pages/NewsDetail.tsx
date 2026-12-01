@@ -5,76 +5,34 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalendarIcon } from "lucide-react";
 
-const NEWS_DATA = [
-  {
-    id: "1",
-    title: "Top Center étend ses services en Afrique Centrale",
-    description: "Notre centre d'appels continue son expansion avec de nouveaux partenariats stratégiques dans la région. Cette expansion permettra d'offrir des services de haute qualité à un plus grand nombre d'entreprises et de particuliers dans toute l'Afrique Centrale.",
-    content: `
-      Top Center, leader des centres d'appels au Congo, annonce aujourd'hui une expansion majeure de ses services en Afrique Centrale. Cette initiative stratégique vise à répondre à la demande croissante de services de relation client de qualité dans la région.
-
-      Points clés de l'expansion :
-      - Ouverture de nouveaux bureaux dans plusieurs pays
-      - Recrutement et formation de plus de 200 nouveaux agents
-      - Déploiement de technologies innovantes
-      - Partenariats stratégiques avec des entreprises locales
-
-      Cette expansion s'inscrit dans notre vision d'excellence et d'innovation continue.
-    `,
-    date: "2024-02-20",
-    category: "company",
-    imageUrl: "/news/expansion.jpg"
-  },
-  {
-    id: "2",
-    title: "L'évolution des centres d'appels en 2024",
-    description: "Les dernières tendances en matière de service client et de centres d'appels omnicanaux...",
-    content: `
-      L'année 2024 marque un tournant décisif dans l'évolution des centres d'appels. Les nouvelles technologies et les changements dans les attentes des consommateurs transforment radicalement notre industrie.
-
-      Principales tendances :
-      - Intelligence artificielle et automatisation
-      - Solutions omnicanales intégrées
-      - Analyse prédictive des comportements clients
-      - Formation continue des agents
-
-      Ces innovations permettent d'offrir un service client plus personnalisé et efficace.
-    `,
-    date: "2024-02-18",
-    category: "industry",
-    imageUrl: "/news/call-center.jpg"
-  },
-  {
-    id: "3",
-    title: "Nouveau partenariat stratégique",
-    description: "Top Center signe un partenariat majeur pour améliorer ses services de support client...",
-    content: `
-      Top Center est fier d'annoncer la signature d'un partenariat stratégique majeur qui va révolutionner notre offre de services de support client.
-
-      Ce partenariat inclut :
-      - Intégration de nouvelles technologies d'IA
-      - Amélioration de notre infrastructure technique
-      - Formation avancée pour nos équipes
-      - Développement de solutions sur mesure
-
-      Cette collaboration renforce notre position de leader dans le secteur.
-    `,
-    date: "2024-02-15",
-    category: "company",
-    imageUrl: "/news/partnership.jpg"
-  }
-];
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
+import { fetchData } from "@/services/api";
+import type { BlogPost } from "@/types/blog";
 
 const NewsDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   
-  const news = NEWS_DATA.find(n => n.id === id);
+  const { data: news, isLoading, isError } = useQuery({
+    queryKey: ['public-news', id],
+    queryFn: async () => {
+      try {
+        return await fetchData<BlogPost>(`/content/news/${encodeURIComponent(id ?? '')}`);
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+        throw error;
+      }
+    },
+    enabled: Boolean(id),
+  });
+
+  if (isLoading) return <p role="status">Chargement de l’article…</p>;
 
   if (!news) {
     return (
       <div className="container py-8">
-        <h1>Article non trouvé</h1>
+        <h1>{isError ? 'Actualité indisponible' : 'Article non trouvé'}</h1>
         <Button onClick={() => navigate("/actualites")}>Retour aux actualités</Button>
       </div>
     );
@@ -92,27 +50,27 @@ const NewsDetail = () => {
       </Button>
 
       <Card className="max-w-4xl mx-auto">
-        {news.imageUrl && (
-          <div className="relative h-[400px] overflow-hidden">
+        {news.featured_image_url && (
+          <div className="overflow-hidden bg-muted">
             <img 
-              src={news.imageUrl} 
+              src={news.featured_image_url}
               alt={news.title} 
-              className="object-cover w-full h-full"
+              className="max-h-[min(60vh,36rem)] w-full object-contain"
             />
           </div>
         )}
         <CardHeader>
           <div className="flex items-center justify-between mb-4">
             <Badge variant={news.category === "company" ? "default" : "secondary"}>
-              {news.category === "company" ? "Top Center" : "Industrie"}
+              {news.category}
             </Badge>
             <div className="flex items-center text-sm text-muted-foreground">
               <CalendarIcon className="w-4 h-4 mr-1" />
-              {news.date}
+              {new Date(news.published_at ?? news.created_at).toLocaleDateString('fr-FR')}
             </div>
           </div>
           <h1 className="text-3xl font-bold mb-4">{news.title}</h1>
-          <p className="text-lg text-muted-foreground">{news.description}</p>
+          <p className="text-lg text-muted-foreground">{news.excerpt}</p>
         </CardHeader>
         <CardContent>
           <div className="prose max-w-none">

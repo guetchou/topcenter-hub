@@ -1,6 +1,5 @@
 
 import { useOptimizedQuery } from "@/hooks/useOptimizedQuery";
-import { supabase } from "@/integrations/supabase/client";
 
 export interface TeamMember {
   id: string;
@@ -15,8 +14,8 @@ export interface TeamMember {
   order?: number;
 }
 
-// Fallback data in case of server unavailability
-const fallbackTeamMembers: TeamMember[] = [
+// Membres déjà présentés dans la vitrine.
+const teamMembers: TeamMember[] = [
   {
     id: "1",
     name: "Gess NGUIE",
@@ -46,7 +45,7 @@ const fallbackTeamMembers: TeamMember[] = [
     name: "Caley BAYI",
     role: "Superviseur",
     expertise: "Support Technique",
-    image: "/lovable-uploads/caley.png",
+    image: "/lovable-uploads/caley-portrait.jpg",
     specialties: ["Résolution de problèmes", "Coaching", "Analyse de données"]
   },
   {
@@ -62,35 +61,8 @@ const fallbackTeamMembers: TeamMember[] = [
 export const useTeamMembers = () => {
   return useOptimizedQuery({
     queryKey: ['team-members'],
-    queryFn: async () => {
-      try {
-        // En cas d'erreur API, retourner immédiatement les données de secours
-        if (!supabase) {
-          console.log("Supabase client not available, using fallback data");
-          return fallbackTeamMembers;
-        }
-
-        const { data, error } = await supabase
-          .from('team_members')
-          .select('*')
-          .order('order', { ascending: true });
-        
-        if (error) {
-          console.error("Erreur lors de la récupération des membres de l'équipe:", error);
-          return fallbackTeamMembers;
-        }
-        
-        // If no data is available, return fallback data
-        return data && data.length > 0 ? data.map(member => ({
-          ...member,
-          specialties: member.specialties || []
-        })) : fallbackTeamMembers;
-      } catch (error) {
-        console.error("Erreur useTeamMembers:", error);
-        return fallbackTeamMembers;
-      }
-    },
-    offlineData: fallbackTeamMembers,
+    queryFn: async () => teamMembers,
+    offlineData: teamMembers,
     staleTime: 10 * 60 * 1000, // 10 minutes
     retry: 1,
     refetchOnWindowFocus: false

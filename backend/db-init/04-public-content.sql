@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS public_content (
+  content_key VARCHAR(80) PRIMARY KEY,
+  payload JSON NOT NULL,
+  revision INT UNSIGNED NOT NULL DEFAULT 1
+);

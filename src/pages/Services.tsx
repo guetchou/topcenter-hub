@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 import { usePageContent } from "@/hooks/usePageContent";
 import { ServicesSection } from "@/components/sections/ServicesSection";
@@ -12,6 +14,13 @@ import { Helmet } from "react-helmet-async";
 
 const Services = () => {
   const { data: pageContent, isLoading, error, refetch } = usePageContent('services');
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash && !isLoading) {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    }
+  }, [hash, isLoading, pageContent]);
 
   const ServiceContent = ({ data }: { data: any }) => {
     return (
@@ -25,7 +34,7 @@ const Services = () => {
           <h1 className="text-3xl font-bold mb-4">{data.title}</h1>
           <p className="text-muted-foreground mb-8">{data.description}</p>
           
-          <Tabs defaultValue="3d" className="w-full mb-12">
+          <Tabs defaultValue="list" className="w-full mb-12">
             <div className="flex justify-center mb-8">
               <TabsList>
                 <TabsTrigger value="3d" className="flex items-center gap-2">
@@ -60,6 +69,12 @@ const Services = () => {
             </TabsContent>
           </Tabs>
         </div>
+
+        <section className="grid gap-4 border-t py-8 md:grid-cols-3" aria-label="Prestations">
+          <article id="call-center" className="scroll-mt-24"><h2 className="font-semibold">Centre d’appels</h2><p>Gestion des appels entrants, assistance client et télémarketing.</p></article>
+          <article id="online-sales" className="scroll-mt-24"><h2 className="font-semibold">Vente en ligne</h2><p>Accompagnement commercial et suivi des demandes à distance.</p></article>
+          <article id="telephony-system" className="scroll-mt-24"><h2 className="font-semibold">Téléphonie professionnelle</h2><p>Solutions VoIP et gestion des appels pour les entreprises.</p></article>
+        </section>
 
         <div className="space-y-20">
           <CallToActionSection />

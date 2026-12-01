@@ -57,33 +57,28 @@ export const PWAInstallPrompt = () => {
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
 
-    // Affiche l'invite d'installation
-    deferredPrompt.prompt();
-
-    // Attend la réponse de l'utilisateur
-    const choiceResult = await deferredPrompt.userChoice;
-    
-    if (choiceResult.outcome === "accepted") {
-      toast.success("Merci d'installer TopCenter !");
-    } else {
-      toast("Vous pourrez installer l'application plus tard", {
-        description: "Utilisez le bouton d'installation quand vous serez prêt"
-      });
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') toast.success("Installation de TopCenter demandée.");
+    } catch {
+      toast.error("Le navigateur n’a pas pu ouvrir l’installation.");
+    } finally {
+      setDeferredPrompt(null);
+      setIsInstallable(false);
     }
-    
-    // On ne peut utiliser l'invite qu'une seule fois
-    setDeferredPrompt(null);
-    setIsInstallable(false);
   };
 
   // Ne rien afficher si l'app est déjà installée ou n'est pas installable
   if (isInstalled || !isInstallable) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 shadow-lg animate-fade-in">
+    <div className="flex items-center">
       <Button 
         onClick={handleInstallClick}
-        className="flex items-center gap-2 bg-primary hover:bg-primary/90"
+        type="button"
+        variant="outline"
+        className="min-h-11 gap-2 border-slate-600 bg-transparent text-slate-200 hover:bg-slate-800 hover:text-white"
       >
         <Download className="h-4 w-4" />
         <span>Installer l'application</span>

@@ -1,18 +1,32 @@
-
-import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { fetchData } from '@/services/api';
+import { useAuth } from '@/providers/AuthProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+interface Appointment {
+  id: number;
+  date: string;
+  time: string;
+  service: string;
+}
+
 const Appointments = () => {
-  const appointments = [
-    { id: 1, date: '2025-05-15', time: '10:00', service: 'Consultation client' },
-    { id: 2, date: '2025-05-22', time: '14:30', service: 'Suivi de projet' }
-  ];
+  const { user } = useAuth();
+  const { data: appointments = [], isLoading, isError } = useQuery({
+    queryKey: ['my-appointments', user?.id],
+    queryFn: () => fetchData<Appointment[]>('/appointments'),
+    staleTime: 0,
+  });
 
   return (
     <div className="container mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold mb-6">Vos rendez-vous</h1>
       
-      {appointments.length > 0 ? (
+      <Link className="underline" to="/book">Réserver un rendez-vous</Link>
+      {isLoading ? <p role="status">Chargement des rendez-vous…</p> : isError ? (
+        <p role="alert">Impossible de charger les rendez-vous.</p>
+      ) : appointments.length > 0 ? (
         <div className="space-y-4">
           {appointments.map(appointment => (
             <Card key={appointment.id}>

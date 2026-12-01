@@ -1,6 +1,6 @@
 
-@import "src/styles/animations.css";
-@import "src/styles/transitions.css";
+@import "./styles/animations.css";
+@import "./styles/transitions.css";
 
 @tailwind base;
 @tailwind components;
@@ -14,19 +14,19 @@
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 24 96% 53%; /* TopCenter Orange */
+    --primary: 24 92% 34%; /* TopCenter Orange */
     --primary-foreground: 0 0% 98%;
     --secondary: 24 30% 95%;
     --secondary-foreground: 24 75% 40%;
     --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
+    --muted-foreground: 220 10% 37%;
     --accent: 24 50% 95%;
     --accent-foreground: 24 80% 40%;
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 40%;
     --destructive-foreground: 210 40% 98%;
     --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 24 96% 53%;
+    --input: 220 13% 55%;
+    --ring: 24 92% 34%;
     --radius: 0.5rem;
     --success: 142 76% 36%;
     --success-foreground: 210 40% 98%;

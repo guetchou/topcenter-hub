@@ -1,8 +1,10 @@
+import api from '@/services/api';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
 interface AuthContextType {
   isLoggedIn: boolean;
+  isRestoring: boolean;
   user: {
     id?: string;
     name?: string;
@@ -22,6 +24,7 @@ interface AuthContextType {
 
 const defaultAuthContext: AuthContextType = {
   isLoggedIn: false,
+  isRestoring: false,
   user: null,
   impersonatedUser: null,
   login: async () => false,
@@ -38,30 +41,40 @@ interface AuthProviderProps {
 }
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(() => Boolean(localStorage.getItem('auth_token')));
   const [user, setUser] = useState<AuthContextType['user']>(null);
   const [impersonatedUser, setImpersonatedUser] = useState<AuthContextType['impersonatedUser']>(null);
 
+  const normalize = (account: {id: number; email: string; fullName: string; role: string}) => ({
+    id: String(account.id), email: account.email, name: account.fullName, role: account.role,
+  });
+
+  useEffect(() => {
+    const token = localStorage.getItem('auth_token');
+    if (!token) return;
+    const controller = new AbortController();
+    api.get('/auth/session', { signal: controller.signal })
+      .then(({ data }) => {
+        if (localStorage.getItem('auth_token') === token) setUser(normalize(data.user));
+      })
+      .catch(() => {})
+      .finally(() => { if (!controller.signal.aborted) setIsRestoring(false); });
+    return () => controller.abort();
+  }, []);
+
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
-      // Simulation d'une connexion réussie
-      console.log(`Tentative de connexion avec ${email}`);
-      setIsLoggedIn(true);
-      setUser({
-        id: '1',
-        name: 'Utilisateur Test',
-        email,
-        role: 'user'
-      });
+      const { data } = await api.post('/auth/login', { email, password });
+      localStorage.setItem('auth_token', data.token);
+      setUser(normalize(data.user));
       return true;
-    } catch (error) {
-      console.error('Erreur de connexion:', error);
+    } catch {
       return false;
     }
   };
 
   const logout = () => {
-    setIsLoggedIn(false);
+    localStorage.removeItem('auth_token');
     setUser(null);
     setImpersonatedUser(null);
   };
@@ -72,7 +85,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   return (
     <AuthContext.Provider value={{ 
-      isLoggedIn, 
+      isLoggedIn: Boolean(user),
+      isRestoring,
       user, 
       impersonatedUser,
       login, 

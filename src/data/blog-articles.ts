@@ -336,7 +336,7 @@ export const blogArticles = [
     author: "Gess NGUIE",
     category: "Entreprise",
     tags: ["Expansion", "Afrique Centrale", "Croissance", "Recrutement"],
-    image: "/lovable-uploads/equipe-topcenter.jpg",
+    image: "/lovable-uploads/avatar-homme-femme.png",
     views: 1578,
     featured: true
   }

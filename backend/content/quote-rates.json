@@ -1,0 +1,50 @@
+{
+  "call-center": {
+    "label": "Centre d’appels",
+    "basePrice": 40,
+    "additionalServices": 500,
+    "additionalLanguages": 300,
+    "crmIntegration": 750,
+    "prioritySupport": {
+      "standard": 0,
+      "premium": 250,
+      "enterprise": 500
+    }
+  },
+  "appointment-scheduling": {
+    "label": "Prise de rendez-vous",
+    "basePrice": 30,
+    "additionalServices": 300,
+    "additionalLanguages": 200,
+    "crmIntegration": 500,
+    "prioritySupport": {
+      "standard": 0,
+      "premium": 150,
+      "enterprise": 350
+    }
+  },
+  "live-chat": {
+    "label": "Chat en direct",
+    "basePrice": 35,
+    "additionalServices": 400,
+    "additionalLanguages": 250,
+    "crmIntegration": 600,
+    "prioritySupport": {
+      "standard": 0,
+      "premium": 200,
+      "enterprise": 450
+    }
+  },
+  "support-24-7": {
+    "label": "Support 24/7",
+    "basePrice": 50,
+    "additionalServices": 700,
+    "additionalLanguages": 400,
+    "crmIntegration": 900,
+    "prioritySupport": {
+      "standard": 0,
+      "premium": 350,
+      "enterprise": 750
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import api from '@/services/api';
+import axios from 'axios';
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -10,12 +12,21 @@ const SignUp = () => {
   const [password, setPassword] = React.useState('');
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [error, setError] = React.useState('');
+  const [saving, setSaving] = React.useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simuler l'inscription
-    console.log('Inscription:', { name, email, password });
-    alert('Inscription réussie ! Veuillez vous connecter.');
-    navigate('/login');
+    setSaving(true);
+    setError('');
+    try {
+      await api.post('/auth/register', { fullName: name, email, password });
+      navigate('/login');
+    } catch (err) {
+      setError(axios.isAxiosError(err) ? err.response?.data?.message ?? 'Inscription indisponible.' : 'Inscription indisponible.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -53,13 +64,14 @@ const SignUp = () => {
             </label>
             <Input 
               id="password"
-              type="password" 
+              type="password" minLength={8} autoComplete="new-password"
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 
               required 
             />
           </div>
-          <Button type="submit" className="w-full">
+          {error && <p role="alert">{error}</p>}
+          <Button type="submit" className="w-full" disabled={saving}>
             S'inscrire
           </Button>
         </form>

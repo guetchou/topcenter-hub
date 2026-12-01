@@ -2,14 +2,15 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/components/ui/use-toast";
-import { Phone, Mail, MapPin } from "lucide-react";
-import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useRef, useState } from "react";
+import api from "@/services/api";
+import axios from "axios";
 
 export const ContactSection = () => {
-  const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+  const requestKey = useRef<string>();
   const [formData, setFormData] = useState({
     full_name: "",
     email: "",
@@ -20,16 +21,15 @@ export const ContactSection = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSuccess(false);
+    setError("");
 
     try {
-      const { error } = await supabase.from("contact_requests").insert([formData]);
+      requestKey.current ??= crypto.randomUUID();
+      await api.post('/contact', { ...formData, request_key: requestKey.current });
+      requestKey.current = undefined;
 
-      if (error) throw error;
-
-      toast({
-        title: "Message envoyé",
-        description: "Nous vous répondrons dans les plus brefs délais.",
-      });
+      setSuccess(true);
 
       setFormData({
         full_name: "",
@@ -37,93 +37,45 @@ export const ContactSection = () => {
         subject: "",
         message: "",
       });
-    } catch (error) {
-      console.error("Error:", error);
-      toast({
-        title: "Erreur",
-        description: "Une erreur est survenue lors de l'envoi de votre message.",
-        variant: "destructive",
-      });
+    } catch (failure) {
+      setError(axios.isAxiosError(failure) ? failure.response?.data?.message ?? "Envoi indisponible." : "Envoi indisponible.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <section id="contact" className="py-20 bg-secondary/5">
-      <div className="container">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold mb-4">Contactez-nous</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Notre équipe est à votre disposition pour répondre à toutes vos questions
-          </p>
+    <section id="formulaire-contact" aria-labelledby="contact-form-title" className="rounded-xl border bg-card p-5 sm:p-6">
+      <h2 id="contact-form-title" className="text-xl font-semibold">Écrivez-nous</h2>
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block space-y-1 text-sm font-medium">
+            <span>Nom complet</span>
+            <Input name="full_name" autoComplete="name" className="min-h-11" maxLength={150} disabled={isSubmitting}
+              value={formData.full_name} onChange={e => { requestKey.current = undefined; setFormData({ ...formData, full_name: e.target.value }); }} required />
+          </label>
+          <label className="block space-y-1 text-sm font-medium">
+            <span>Adresse e-mail</span>
+            <Input name="email" type="email" autoComplete="email" className="min-h-11" maxLength={254} disabled={isSubmitting}
+              value={formData.email} onChange={e => { requestKey.current = undefined; setFormData({ ...formData, email: e.target.value }); }} required />
+          </label>
         </div>
-
-        <div className="grid gap-8 md:grid-cols-2">
-          <div>
-            <h3 className="text-xl font-semibold mb-6">Nos coordonnées</h3>
-            <div className="space-y-6">
-              <div className="flex items-center gap-4">
-                <Phone className="w-6 h-6 text-primary" />
-                <div>
-                  <p className="font-semibold">Téléphone</p>
-                  <p className="text-muted-foreground">+242 06 449 5353</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <Mail className="w-6 h-6 text-primary" />
-                <div>
-                  <p className="font-semibold">Email</p>
-                  <p className="text-muted-foreground">contact@topcenter.cg</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <MapPin className="w-6 h-6 text-primary" />
-                <div>
-                  <p className="font-semibold">Adresse</p>
-                  <p className="text-muted-foreground">
-                    28 rue Docteur Cureux, Derrière Imm. Fédéraux, Centre-Ville, Brazzaville, Congo
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-2">
-              <Input
-                placeholder="Nom complet"
-                value={formData.full_name}
-                onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                required
-              />
-              <Input
-                type="email"
-                placeholder="Email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
-              />
-            </div>
-            <Input
-              placeholder="Sujet"
-              value={formData.subject}
-              onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-              required
-            />
-            <Textarea
-              placeholder="Votre message"
-              className="min-h-[150px]"
-              value={formData.message}
-              onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-              required
-            />
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? "Envoi en cours..." : "Envoyer le message"}
-            </Button>
-          </form>
-        </div>
-      </div>
+        <label className="block space-y-1 text-sm font-medium">
+          <span>Sujet</span>
+          <Input name="subject" className="min-h-11" maxLength={200} disabled={isSubmitting}
+            value={formData.subject} onChange={e => { requestKey.current = undefined; setFormData({ ...formData, subject: e.target.value }); }} required />
+        </label>
+        <label className="block space-y-1 text-sm font-medium">
+          <span>Votre message</span>
+          <Textarea name="message" className="min-h-32" maxLength={5000} disabled={isSubmitting}
+            value={formData.message} onChange={e => { requestKey.current = undefined; setFormData({ ...formData, message: e.target.value }); }} required />
+        </label>
+        <div role="status" className="text-sm">{success && 'Message reçu par TopCenter.'}</div>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <Button type="submit" className="min-h-11 w-full sm:w-auto" disabled={isSubmitting}>
+          {isSubmitting ? "Envoi en cours…" : "Envoyer le message"}
+        </Button>
+      </form>
     </section>
   );
 };

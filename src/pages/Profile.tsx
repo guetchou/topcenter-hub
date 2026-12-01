@@ -1,5 +1,5 @@
 
-import React from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../providers/AuthProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,13 @@ const Profile = () => {
             <p className="text-sm font-medium">Rôle:</p>
             <p>{user.role}</p>
           </div>
+          <nav aria-label="Accès au compte" className="flex flex-wrap gap-4">
+            <Link className="underline" to="/appointments">Mes rendez-vous</Link>
+            {user.role === 'admin' && <>
+              <Link className="underline" to="/admin/contenus">Contenus publics</Link>
+              <Link className="underline" to="/admin/messages">Messages de contact</Link>
+            </>}
+          </nav>
           <div className="pt-4">
             <Button variant="destructive" onClick={logout}>
               Se déconnecter

@@ -65,7 +65,7 @@ export const BlogSection = () => {
               content: 'Nous sommes heureux d\'annoncer l\'ouverture de notre nouveau centre d\'appels à Pointe-Noire...',
               status: 'published',
               category: 'Entreprise',
-              featured_image_url: '/lovable-uploads/staff-tce.jpg',
+              featured_image_url: '/lovable-uploads/agent-topcenter1.png',
               author_id: '1',
               created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
               updated_at: new Date().toISOString(),

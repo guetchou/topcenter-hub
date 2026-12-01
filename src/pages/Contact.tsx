@@ -1,122 +1,68 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { contact, directionsUrl } from '@/lib/topcenterContact';
+import { usePageContent } from '@/hooks/usePageContent';
+import { ContactSection } from '@/components/sections/ContactSection';
 
-import { usePageContent } from "@/hooks/usePageContent";
-import { ContactSection } from "@/components/sections/ContactSection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Clock, MapPin, Phone, Mail } from "lucide-react";
-import { FormattedMessage, useIntl } from "react-intl";
+const defaultHours = { weekdays: '9h – 18h', saturday: '10h – 15h', sunday: 'Fermé' };
 
-const Contact = () => {
-  const { data: pageContent, isLoading } = usePageContent('contact');
-  const { formatMessage } = useIntl();
+export default function Contact() {
+  const { data } = usePageContent('contact');
+  const hours = data?.content?.hours ?? defaultHours;
+  const { hash } = useLocation();
 
-  if (isLoading) {
-    return (
-      <div className="container py-8">
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!pageContent) return null;
-
-  // Ensure the content structure exists with defaults for missing data
-  const content = pageContent.content || {};
-  const officeAddress = content.office_address || content.address || formatMessage({ id: "contact.address.default", defaultMessage: "Siège social, Brazzaville, Congo" });
-  const phone = content.phone || formatMessage({ id: "contact.phone.default", defaultMessage: "+242 00 000 0000" });
-  const email = content.email || formatMessage({ id: "contact.email.default", defaultMessage: "contact@topcenter.cg" });
-  
-  // Ensure hours is properly structured or provide defaults
-  const hours = content.hours || {
-    weekdays: formatMessage({ id: "contact.hours.weekdays", defaultMessage: "9h - 18h" }),
-    saturday: formatMessage({ id: "contact.hours.saturday", defaultMessage: "10h - 15h" }),
-    sunday: formatMessage({ id: "contact.hours.sunday", defaultMessage: "Fermé" })
-  };
+  useEffect(() => {
+    if (hash === '#formulaire-contact') {
+      document.getElementById('formulaire-contact')?.scrollIntoView();
+    }
+  }, [hash]);
 
   return (
-    <div className="min-h-screen">
-      <div className="container py-8">
-        <h1 className="text-3xl font-bold mb-4">
-          <FormattedMessage id="contact.title" defaultMessage="Contactez-nous" />
-        </h1>
-        <p className="text-muted-foreground mb-8">
-          <FormattedMessage 
-            id="contact.subtitle" 
-            defaultMessage="Notre équipe est à votre disposition" 
-          />
-        </p>
-
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-12">
-          <Card>
-            <CardHeader className="flex flex-row items-center space-y-0">
-              <MapPin className="w-6 h-6 text-primary mr-2" />
-              <CardTitle className="text-base">
-                <FormattedMessage id="contact.address.title" defaultMessage="Adresse" />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                {officeAddress}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center space-y-0">
-              <Phone className="w-6 h-6 text-primary mr-2" />
-              <CardTitle className="text-base">
-                <FormattedMessage id="contact.phone.title" defaultMessage="Téléphone" />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                {phone}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center space-y-0">
-              <Mail className="w-6 h-6 text-primary mr-2" />
-              <CardTitle className="text-base">
-                <FormattedMessage id="contact.email.title" defaultMessage="Email" />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                {email}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center space-y-0">
-              <Clock className="w-6 h-6 text-primary mr-2" />
-              <CardTitle className="text-base">
-                <FormattedMessage id="contact.hours.title" defaultMessage="Horaires" />
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-sm text-muted-foreground">
-                <p>
-                  <FormattedMessage id="contact.hours.weekdays.label" defaultMessage="Lun-Ven" />: {hours.weekdays}
-                </p>
-                <p>
-                  <FormattedMessage id="contact.hours.saturday.label" defaultMessage="Samedi" />: {hours.saturday}
-                </p>
-                <p>
-                  <FormattedMessage id="contact.hours.sunday.label" defaultMessage="Dimanche" />: {hours.sunday}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
+      <Helmet>
+        <title>Contact et itinéraire à Brazzaville | TopCenter</title>
+        <meta name="description" content="Appelez TopCenter, écrivez à notre équipe ou trouvez votre itinéraire vers nos bureaux de Brazzaville." />
+      </Helmet>
+      <div className="mb-8 max-w-2xl">
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Contactez-nous</h1>
+        <p className="mt-3 text-muted-foreground">Choisissez comment joindre notre équipe ou venir à nos bureaux de Brazzaville.</p>
       </div>
 
-      <ContactSection />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <section aria-labelledby="contact-details-title" className="space-y-5 rounded-xl border bg-card p-5 sm:p-6">
+          <h2 id="contact-details-title" className="text-xl font-semibold">Coordonnées et itinéraire</h2>
+          <address className="space-y-2 not-italic">
+            <div className="flex items-start gap-3">
+              <MapPin className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <p className="text-muted-foreground">{contact.address}</p>
+            </div>
+            <a href={directionsUrl} className="inline-flex min-h-11 items-center gap-2 rounded-md border px-3 font-medium">
+              Obtenir un itinéraire <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <div className="flex flex-col">
+              <a className="inline-flex min-h-11 items-center gap-3 break-all underline underline-offset-4" href={contact.phoneHref}>
+                <Phone size={19} className="shrink-0 text-primary" aria-hidden="true" />{contact.phone}
+              </a>
+              <a className="inline-flex min-h-11 items-center gap-3 break-all underline underline-offset-4" href={'mailto:' + contact.email}>
+                <Mail size={19} className="shrink-0 text-primary" aria-hidden="true" />{contact.email}
+              </a>
+            </div>
+          </address>
+          <div className="border-t pt-4">
+            <h3 className="flex items-center gap-3 font-semibold">
+              <Clock size={19} className="text-primary" aria-hidden="true" /> Horaires de Brazzaville
+            </h3>
+            <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 text-sm text-muted-foreground">
+              <dt>Lundi au vendredi</dt><dd>{hours.weekdays}</dd>
+              <dt>Samedi</dt><dd>{hours.saturday}</dd>
+              <dt>Dimanche</dt><dd>{hours.sunday}</dd>
+            </dl>
+          </div>
+        </section>
+        <ContactSection />
+      </div>
     </div>
   );
-};
-
-export default Contact;
+}

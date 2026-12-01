@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 const DEFAULT_TIMEOUT = 30000;
 
 // URL de base de l'API backend
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+const BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000/api' : '/api');
 
 // Instance Axios avec configuration de base
 const api: AxiosInstance = axios.create({

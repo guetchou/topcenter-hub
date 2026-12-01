@@ -1,6 +1,5 @@
 
 import { Card, CardContent } from "@/components/ui/card";
-import { Stats } from "./about/Stats";
 import { Values } from "./about/Values";
 import { Services } from "./about/Services";
 import { DigitalSolutions } from "./about/DigitalSolutions";
@@ -23,8 +22,6 @@ export const AboutSection = () => {
           </p>
         </div>
 
-        {/* Statistiques */}
-        <Stats />
 
         {/* Notre mission */}
         <Mission />

@@ -69,8 +69,8 @@ export const NewFeaturesDemo = () => {
             <h3 className="text-lg font-semibold mb-2">Images responsives</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <ResponsiveImage 
-                src="/lovable-uploads/staff-tce.jpg" 
-                alt="Staff TopCenter" 
+                src="/lovable-uploads/agent-topcenter1.png" 
+                alt="Illustration du service client" 
                 aspectRatio="16/9"
               />
               <ResponsiveImage 

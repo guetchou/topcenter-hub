@@ -1,8 +1,10 @@
 
 import { Link } from "react-router-dom";
 import { useMenus } from "@/hooks/useMenus";
-import { Mail, Phone, MapPin, Facebook, Twitter, Instagram, Linkedin, ArrowRight, Globe } from "lucide-react";
+import { Mail, Phone, MapPin, ArrowRight } from "lucide-react";
 import { Logo } from "./Logo";
+import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
+import { contact } from "@/lib/topcenterContact";
 
 export function Footer() {
   const { footerMenuItems } = useMenus();
@@ -21,23 +23,6 @@ export function Footer() {
                 TopCenter est un centre d'appels professionnel proposant des services 
                 de qualité pour améliorer votre relation client et développer votre activité.
               </p>
-            </div>
-            <div className="flex space-x-4">
-              <a href="#" className="text-slate-400 hover:text-primary transition-colors" aria-label="Facebook">
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-slate-400 hover:text-primary transition-colors" aria-label="Twitter">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-slate-400 hover:text-primary transition-colors" aria-label="Instagram">
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-slate-400 hover:text-primary transition-colors" aria-label="LinkedIn">
-                <Linkedin className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-slate-400 hover:text-primary transition-colors" aria-label="Website">
-                <Globe className="h-5 w-5" />
-              </a>
             </div>
           </div>
 
@@ -61,19 +46,19 @@ export function Footer() {
             <h3 className="text-white font-medium text-lg">Nos Services</h3>
             <ul className="space-y-3">
               <li>
-                <Link to="/services/call-center" className="text-slate-400 hover:text-white transition-colors flex items-center group">
+                <Link to="/services#call-center" className="text-slate-400 hover:text-white transition-colors flex items-center group">
                   <ArrowRight className="h-3.5 w-3.5 mr-2 opacity-0 -ml-5 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
                   Centre d'appels
                 </Link>
               </li>
               <li>
-                <Link to="/services/online-sales" className="text-slate-400 hover:text-white transition-colors flex items-center group">
+                <Link to="/services#online-sales" className="text-slate-400 hover:text-white transition-colors flex items-center group">
                   <ArrowRight className="h-3.5 w-3.5 mr-2 opacity-0 -ml-5 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
                   Vente en ligne
                 </Link>
               </li>
               <li>
-                <Link to="/services/telephony-system" className="text-slate-400 hover:text-white transition-colors flex items-center group">
+                <Link to="/services#telephony-system" className="text-slate-400 hover:text-white transition-colors flex items-center group">
                   <ArrowRight className="h-3.5 w-3.5 mr-2 opacity-0 -ml-5 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
                   Systèmes de téléphonie
                 </Link>
@@ -93,15 +78,15 @@ export function Footer() {
             <ul className="space-y-4 text-slate-400">
               <li className="flex items-start gap-3">
                 <Mail className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                <span>contact@topcenter.com</span>
+                <a className="hover:text-white" href={"mailto:" + contact.email}>{contact.email}</a>
               </li>
               <li className="flex items-start gap-3">
                 <Phone className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                <span>+242 06 123 45 67</span>
+                <a className="hover:text-white" href={contact.phoneHref}>{contact.phone}</a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                <span>P7GG+QX, Brazzaville, République du Congo</span>
+                <span>{contact.address}</span>
               </li>
             </ul>
           </div>
@@ -112,14 +97,16 @@ export function Footer() {
       <div className="border-t border-slate-800">
         <div className="container py-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="text-slate-500 text-sm">
+            <div className="text-slate-400 text-sm">
               &copy; {currentYear} TopCenter. Tous droits réservés.
             </div>
-            <div className="flex space-x-6">
-              <Link to="/privacy-policy" className="text-slate-500 hover:text-white text-sm transition-colors">
+            <PWAInstallPrompt />
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link to="/privacy-policy" className="text-slate-400 hover:text-white text-sm transition-colors">
                 Politique de confidentialité
               </Link>
-              <Link to="/terms" className="text-slate-500 hover:text-white text-sm transition-colors">
+              <Link to="/mentions-legales" className="text-slate-400 hover:text-white text-sm transition-colors">Mentions légales</Link>
+              <Link to="/terms" className="text-slate-400 hover:text-white text-sm transition-colors">
                 Conditions d'utilisation
               </Link>
             </div>

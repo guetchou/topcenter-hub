@@ -10,14 +10,19 @@ const Login = () => {
   const [password, setPassword] = React.useState('');
   const navigate = useNavigate();
   const { login } = useAuth();
+  const [error, setError] = React.useState('');
+  const [waiting, setWaiting] = React.useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setWaiting(true);
+    setError('');
     const success = await login(email, password);
+    setWaiting(false);
     if (success) {
       navigate('/profile');
     } else {
-      alert('Échec de la connexion');
+      setError('Vérifiez vos identifiants et réessayez.');
     }
   };
 
@@ -44,13 +49,14 @@ const Login = () => {
             </label>
             <Input 
               id="password"
-              type="password" 
+              type="password" autoComplete="current-password"
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 
               required 
             />
           </div>
-          <Button type="submit" className="w-full">
+          {error && <p role="alert">{error}</p>}
+          <Button type="submit" className="w-full" disabled={waiting}>
             Se connecter
           </Button>
         </form>

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "1",
+    "slug": "inauguration-topcenter",
+    "title": "Inauguration de TopCenter à Brazzaville",
+    "category": "Événement",
+    "excerpt": "TopCenter a inauguré son centre d’appels au Congo-Brazzaville.",
+    "content": "Le centre met des technologies de communication au service de la relation client. Il accompagne les organisations dans la gestion de leurs échanges avec le public.",
+    "status": "published",
+    "featured_image_url": null,
+    "author_id": "topcenter",
+    "created_at": "2023-05-09T12:00:00Z",
+    "updated_at": "2023-05-09T12:00:00Z",
+    "published_at": "2023-05-09T12:00:00Z"
+  },
+  {
+    "id": "2",
+    "slug": "debut-des-activites",
+    "title": "TopCenter lance ses activités au Congo",
+    "category": "Innovation",
+    "excerpt": "Le lancement des activités marque une nouvelle étape pour TopCenter.",
+    "content": "Le centre vise à rendre les services numériques plus accessibles au Congo et à accompagner les entreprises dans l’amélioration de leur relation client.",
+    "status": "published",
+    "featured_image_url": null,
+    "author_id": "topcenter",
+    "created_at": "2023-05-09T12:00:00Z",
+    "updated_at": "2023-05-09T12:00:00Z",
+    "published_at": "2023-05-09T12:00:00Z"
+  },
+  {
+    "id": "3",
+    "slug": "developpement-numerique",
+    "title": "Engagement pour le développement numérique",
+    "category": "Partenariat",
+    "excerpt": "L’actualité de TopCenter revient sur le soutien au développement du numérique.",
+    "content": "Le site présente cet engagement comme un moyen de favoriser l’innovation et les investissements dans les services numériques au Congo.",
+    "status": "published",
+    "featured_image_url": null,
+    "author_id": "topcenter",
+    "created_at": "2023-05-09T12:00:00Z",
+    "updated_at": "2023-05-09T12:00:00Z",
+    "published_at": "2023-05-09T12:00:00Z"
+  }
+]

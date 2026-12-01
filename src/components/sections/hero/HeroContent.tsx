@@ -1,54 +1,25 @@
-
-import React from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MoveRight, PhoneCall, Mail } from "lucide-react";
-import { StatsRow } from "./StatsRow";
 
-interface HeroContentProps {
-  onCallNow: () => void;
-  onQuoteRequest: () => void;
-}
-
-export const HeroContent = ({ 
-  onCallNow, 
-  onQuoteRequest
-}: HeroContentProps) => {
-  return (
-    <div className="animate-fade-slide">
-      <h1 className="text-4xl md:text-5xl font-bold mb-6">
-        Solutions de Centre d'Appels Professionnelles au Congo
-      </h1>
-      <p className="text-lg md:text-xl mb-8 text-white/90" style={{ animationDelay: "0.2s" }}>
-        Améliorez votre relation client avec TopCenter, votre partenaire en solutions innovantes
-        et services personnalisés
-      </p>
-      
-      <div className="flex flex-col sm:flex-row gap-4 justify-center" style={{ animationDelay: "0.4s" }}>
-        <Button
-          size="lg"
-          variant="secondary"
-          className="font-medium group animate-pop-in"
-          onClick={onCallNow}
-          style={{ animationDelay: "0.6s" }}
-        >
-          <PhoneCall className="w-4 h-4 mr-2" />
-          Démarrer maintenant
-          <MoveRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
-        </Button>
-        
-        <Button
-          size="lg"
-          variant="outline"
-          className="bg-transparent text-white border-white hover:bg-white/10 animate-pop-in"
-          onClick={onQuoteRequest}
-          style={{ animationDelay: "0.8s" }}
-        >
-          <Mail className="w-4 h-4 mr-2" />
-          Demander un devis
-        </Button>
-      </div>
-      
-      <StatsRow />
+export const HeroContent = () => (
+  <div className="max-w-2xl text-left">
+    <h1 className="text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
+      Externalisez votre relation client au Congo
+    </h1>
+    <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+      Depuis Brazzaville, TopCenter prend en charge vos appels, votre support client et vos opérations de téléphonie d’entreprise.
+    </p>
+    <div className="mt-8 flex flex-wrap items-center gap-3">
+      <Button asChild size="lg" className="bg-white text-[#142442] hover:bg-white/90">
+        <Link to="/devis">Demander un devis <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Link>
+      </Button>
+      <Button asChild size="lg" variant="outline" className="border-white/50 bg-transparent text-white hover:bg-white/10 hover:text-white">
+        <Link to="/contact">Parler à notre équipe</Link>
+      </Button>
     </div>
-  );
-};
+    <Link to="/services" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white underline decoration-white/50 underline-offset-4 hover:decoration-white">
+      Découvrir nos services <ArrowRight className="h-4 w-4" aria-hidden="true" />
+    </Link>
+  </div>
+);

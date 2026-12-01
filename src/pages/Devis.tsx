@@ -1,5 +1,6 @@
+import { Helmet } from "react-helmet-async";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
   Card, 
@@ -18,7 +19,12 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calculator, Calendar, Clock, Download, MessageCircle, Phone } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import api from "@/services/api";
+import axios from "axios";
+import rates from "../../backend/content/quote-rates.json";
+
+const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const format = (cents: number) => euros.format(cents / 100);
 
 const Devis = () => {
   const navigate = useNavigate();
@@ -44,95 +50,34 @@ const Devis = () => {
     additionalLanguages: number;
     crmIntegration: number;
     prioritySupport: number;
-    total: number;
+    monthlyTotal: number;
+    firstMonthTotal: number;
   }>(null);
 
-  // Prix estimatifs par services
-  const PRICING = {
-    "call-center": {
-      basePrice: 40, // Prix par agent par heure
-      additionalServices: 500, // Prix mensuel
-      additionalLanguages: 300, // Prix mensuel
-      crmIntegration: 750, // Prix unique de mise en place
-      prioritySupport: {
-        standard: 0,
-        premium: 250,
-        enterprise: 500
-      }
-    },
-    "appointment-scheduling": {
-      basePrice: 30, // Prix par agent par heure
-      additionalServices: 300, // Prix mensuel
-      additionalLanguages: 200, // Prix mensuel
-      crmIntegration: 500, // Prix unique de mise en place
-      prioritySupport: {
-        standard: 0,
-        premium: 150,
-        enterprise: 350
-      }
-    },
-    "live-chat": {
-      basePrice: 35, // Prix par agent par heure
-      additionalServices: 400, // Prix mensuel
-      additionalLanguages: 250, // Prix mensuel
-      crmIntegration: 600, // Prix unique de mise en place
-      prioritySupport: {
-        standard: 0,
-        premium: 200,
-        enterprise: 450
-      }
-    },
-    "support-24-7": {
-      basePrice: 50, // Prix par agent par heure
-      additionalServices: 700, // Prix mensuel
-      additionalLanguages: 400, // Prix mensuel
-      crmIntegration: 900, // Prix unique de mise en place
-      prioritySupport: {
-        standard: 0,
-        premium: 350,
-        enterprise: 750
-      }
+  const requestKey = useRef<string>();
+  const estimateInput = () => ({
+    service: formData.service, agentCount: formData.agentCount[0], hours: formData.hours[0],
+    additionalServices: formData.additionalServices, additionalLanguages: formData.additionalLanguages,
+    crm: formData.crm, priority: formData.priority,
+  });
+
+  const nextStep = async () => {
+    if (step === 1 && (!formData.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) || formData.phone.trim().length < 5)) {
+      toast({ title: "Coordonnées invalides", description: "Vérifiez le nom, l’e-mail et le téléphone.", variant: "destructive" });
+      return;
     }
-  };
-
-  const calculateQuote = () => {
-    const service = PRICING[formData.service];
-    const basePrice = service.basePrice * formData.agentCount[0] * formData.hours[0] * 4; // 4 semaines/mois
-    const additionalServices = formData.additionalServices ? service.additionalServices : 0;
-    const additionalLanguages = formData.additionalLanguages ? service.additionalLanguages : 0;
-    const crmIntegration = formData.crm ? service.crmIntegration : 0;
-    const prioritySupport = service.prioritySupport[formData.priority];
-    
-    const total = basePrice + additionalServices + additionalLanguages + crmIntegration + prioritySupport;
-    
-    return {
-      basePrice,
-      additionalServices,
-      additionalLanguages,
-      crmIntegration,
-      prioritySupport,
-      total
-    };
-  };
-
-  const nextStep = () => {
-    if (step === 1) {
-      if (!formData.name || !formData.email || !formData.phone) {
-        toast({
-          title: "Informations manquantes",
-          description: "Veuillez remplir tous les champs obligatoires.",
-          variant: "destructive"
-        });
-        return;
-      }
-    }
-
     if (step === 3) {
-      // Calculer le devis
-      const calculatedQuote = calculateQuote();
-      setQuote(calculatedQuote);
+      setLoading(true);
+      try {
+        const response = await api.post('/contact/quote/estimate', estimateInput());
+        setQuote(response.data);
+      } catch {
+        toast({ title: "Le calcul est indisponible", variant: "destructive" });
+        return;
+      } finally {
+        setLoading(false);
+      }
     }
-
     setStep(step + 1);
   };
 
@@ -142,6 +87,7 @@ const Devis = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    requestKey.current = undefined;
     setFormData({
       ...formData,
       [name]: type === "checkbox" ? checked : value
@@ -149,6 +95,7 @@ const Devis = () => {
   };
 
   const handleSliderChange = (name, value) => {
+    requestKey.current = undefined;
     setFormData({
       ...formData,
       [name]: value
@@ -156,6 +103,7 @@ const Devis = () => {
   };
 
   const handleSwitchChange = (name, checked) => {
+    requestKey.current = undefined;
     setFormData({
       ...formData,
       [name]: checked
@@ -163,6 +111,7 @@ const Devis = () => {
   };
 
   const handleSelectChange = (name, value) => {
+    requestKey.current = undefined;
     setFormData({
       ...formData,
       [name]: value
@@ -174,35 +123,12 @@ const Devis = () => {
     setLoading(true);
 
     try {
-      // Enregistrer les informations de contact
-      const { error: contactError } = await supabase
-        .from('contacts')
-        .insert([{
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          message: `Demande de devis - ${formData.service}`,
-          service: formData.service,
-          status: 'nouveau'
-        }]);
-
-      if (contactError) throw contactError;
-
-      // Stockage temporaire côté client
-      // Note: Dans une vraie application, on utiliserait une table 'quotes' dans la base de données
-      localStorage.setItem('lastQuote', JSON.stringify({
-        contact_email: formData.email,
-        service_type: formData.service,
-        agent_count: formData.agentCount[0],
-        hours_per_week: formData.hours[0],
-        additional_services: formData.additionalServices,
-        additional_languages: formData.additionalLanguages,
-        crm_integration: formData.crm,
-        priority_level: formData.priority,
-        quote_amount: quote?.total || 0,
-        status: 'pending'
-      }));
-
+      requestKey.current ??= crypto.randomUUID();
+      await api.post('/contact/quote', {
+        ...estimateInput(), request_key: requestKey.current, full_name: formData.name.trim(),
+        email: formData.email.trim(), phone: formData.phone.trim(), company: formData.company.trim(),
+      });
+      requestKey.current = undefined;
       toast({
         title: "Demande envoyée !",
         description: "Votre demande de devis a été envoyée avec succès. Un conseiller vous contactera prochainement."
@@ -216,7 +142,7 @@ const Devis = () => {
       console.error("Erreur lors de l'envoi du devis :", error);
       toast({
         title: "Erreur",
-        description: "Une erreur est survenue lors de l'envoi de votre demande. Veuillez réessayer.",
+        description: axios.isAxiosError(error) ? error.response?.data?.message ?? "Envoi indisponible." : "Envoi indisponible.",
         variant: "destructive"
       });
     } finally {
@@ -314,18 +240,18 @@ const Devis = () => {
                 value={formData.agentCount} 
                 min={1} 
                 max={50} 
-                step={1} 
+                step={1}
                 onValueChange={(value) => handleSliderChange("agentCount", value)} 
               />
             </div>
             
             <div className="space-y-2">
-              <Label>Heures par semaine: {formData.hours[0]}</Label>
+              <Label>Heures par semaine et par agent : {formData.hours[0]}</Label>
               <Slider 
                 value={formData.hours} 
                 min={10} 
                 max={168} 
-                step={5} 
+                step={1}
                 onValueChange={(value) => handleSliderChange("hours", value)} 
               />
             </div>
@@ -408,45 +334,51 @@ const Devis = () => {
                 <div className="border rounded-lg p-4 space-y-2">
                   <div className="flex justify-between">
                     <span>Service de base:</span>
-                    <span className="font-medium">{quote.basePrice.toLocaleString()} €</span>
+                    <span className="font-medium">{format(quote.basePrice)}</span>
                   </div>
                   
                   {quote.additionalServices > 0 && (
                     <div className="flex justify-between">
                       <span>Services additionnels:</span>
-                      <span className="font-medium">{quote.additionalServices.toLocaleString()} €</span>
+                      <span className="font-medium">{format(quote.additionalServices)}</span>
                     </div>
                   )}
                   
                   {quote.additionalLanguages > 0 && (
                     <div className="flex justify-between">
                       <span>Support multilingue:</span>
-                      <span className="font-medium">{quote.additionalLanguages.toLocaleString()} €</span>
+                      <span className="font-medium">{format(quote.additionalLanguages)}</span>
                     </div>
                   )}
                   
                   {quote.crmIntegration > 0 && (
                     <div className="flex justify-between">
-                      <span>Intégration CRM:</span>
-                      <span className="font-medium">{quote.crmIntegration.toLocaleString()} €</span>
+                      <span>Intégration CRM ponctuelle :</span>
+                      <span className="font-medium">{format(quote.crmIntegration)}</span>
                     </div>
                   )}
                   
                   {quote.prioritySupport > 0 && (
                     <div className="flex justify-between">
                       <span>Support prioritaire:</span>
-                      <span className="font-medium">{quote.prioritySupport.toLocaleString()} €</span>
+                      <span className="font-medium">{format(quote.prioritySupport)}</span>
                     </div>
                   )}
                   
                   <div className="border-t my-2 pt-2 flex justify-between font-bold">
-                    <span>Total mensuel estimé:</span>
-                    <span className="text-primary">{quote.total.toLocaleString()} €</span>
+                    <span>Total mensuel estimé HT :</span>
+                    <span className="text-primary">{format(quote.monthlyTotal)}</span>
                   </div>
+                  {quote.crmIntegration > 0 && (
+                    <div className="flex justify-between font-bold">
+                      <span>Total du premier mois HT :</span>
+                      <span>{format(quote.firstMonthTotal)}</span>
+                    </div>
+                  )}
                 </div>
-                
+
                 <p className="text-sm text-muted-foreground">
-                  * Les prix sont hors taxes. Un conseiller vous contactera pour établir un devis personnalisé précis.
+                  Estimation en euros hors taxes, calculée sur 52 semaines réparties sur 12 mois. Les frais ponctuels de CRM ne sont facturés que le premier mois.
                 </p>
               </div>
             )}
@@ -461,6 +393,7 @@ const Devis = () => {
 
   return (
     <div className="py-12 container max-w-4xl">
+      <Helmet><title>Demande de devis | TopCenter</title></Helmet>
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold mb-4">Demande de devis</h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -503,7 +436,7 @@ const Devis = () => {
             </CardContent>
             <CardFooter className="flex justify-between">
               {step > 1 ? (
-                <Button variant="outline" onClick={previousStep}>
+                <Button variant="outline" onClick={previousStep} disabled={loading}>
                   Précédent
                 </Button>
               ) : (
@@ -511,7 +444,7 @@ const Devis = () => {
               )}
               
               {step < 4 ? (
-                <Button onClick={nextStep}>
+                <Button onClick={nextStep} disabled={loading}>
                   Continuer
                 </Button>
               ) : (
@@ -543,14 +476,15 @@ const Devis = () => {
                     {service.value === "live-chat" && "Notre service de chat en direct offre à vos clients une assistance immédiate sur votre site web, augmentant ainsi les taux de conversion et la satisfaction client."}
                     {service.value === "support-24-7" && "Notre service de support 24/7 garantit une présence constante pour vos clients, quelle que soit l'heure, assurant une expérience client optimale."}
                   </p>
-                  <div className="font-medium">À partir de {PRICING[service.value].basePrice}€ / heure / agent</div>
+                  <div className="font-medium">À partir de {rates[service.value as keyof typeof rates].basePrice}€ / heure / agent</div>
                 </CardContent>
                 <CardFooter>
                   <Button 
                     variant="outline" 
                     className="w-full"
                     onClick={() => {
-                      setFormData({...formData, service: service.value});
+                      requestKey.current = undefined;
+    setFormData({...formData, service: service.value});
                       setStep(1);
                     }}
                   >

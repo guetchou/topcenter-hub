@@ -72,7 +72,7 @@ const NewsManagementPage: React.FC = () => {
           title: 'Lancement du nouveau service client',
           summary: 'TopCenter lance un nouveau service de support client...',
           content: 'Contenu détaillé...',
-          image_url: '/lovable-uploads/staff-tce.jpg',
+          image_url: '/lovable-uploads/agent-topcenter1.png',
           status: 'published' as const,
           author: {
             id: '1',
@@ -86,7 +86,7 @@ const NewsManagementPage: React.FC = () => {
           title: 'Formation des agents',
           summary: 'Programme de formation pour nos agents...',
           content: 'Contenu détaillé...',
-          image_url: '/lovable-uploads/equipe-topcenter.jpg',
+          image_url: '/lovable-uploads/avatar-homme-femme.png',
           status: 'draft' as const,
           author: {
             id: '1',

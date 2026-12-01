@@ -13,7 +13,7 @@ module.exports = function(req, res, next) {
   
   try {
     // Vérifier le token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your_jwt_secret');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
     
     // Ajouter l'utilisateur à la requête
     req.user = decoded;
